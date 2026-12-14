@@ -219,5 +219,16 @@ private fun AlbumDetailScreen(viewModel: AlbumDetailViewModel) {
                 viewModel.handleUiEvent(AlbumDetailUiEvent.RenameAlbum(newName))
             }
         )
+
+        VaultPhotoPickerSheet(
+            visible = uiState.showVaultPhotoPicker,
+            excludedPhotoUuids = remember(uiState.photos) { uiState.photos.map { it.uuid }.toSet() },
+            onConfirm = { selectedUuids ->
+                viewModel.handleUiEvent(AlbumDetailUiEvent.AddFromVault(selectedUuids))
+            },
+            onDismissRequest = {
+                viewModel.handleUiEvent(AlbumDetailUiEvent.DismissVaultPhotoPicker)
+            },
+        )
     }
 }

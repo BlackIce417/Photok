@@ -18,6 +18,7 @@ package dev.leonlatsch.photok.encryption.domain
 
 import dev.leonlatsch.photok.encryption.domain.models.VaultProtectionType
 import dev.leonlatsch.photok.gallery.albums.domain.AlbumRepository
+import dev.leonlatsch.photok.gallery.tags.domain.TagRepository
 import dev.leonlatsch.photok.io.VaultCacheStorage
 import dev.leonlatsch.photok.model.io.ThumbnailFiles
 import dev.leonlatsch.photok.model.repositories.PhotoRepository
@@ -27,6 +28,7 @@ import javax.inject.Inject
 class ResetVaultUseCase @Inject constructor(
     private val photoRepository: PhotoRepository,
     private val albumRepository: AlbumRepository,
+    private val tagRepository: TagRepository,
     private val vaultService: VaultService,
     private val config: Config,
     private val sessionRepository: SessionRepository,
@@ -41,6 +43,7 @@ class ResetVaultUseCase @Inject constructor(
         photoRepository.deleteAll()
         albumRepository.deleteAll()
         albumRepository.unlinkAll()
+        tagRepository.deleteAll()
 
         vaultService.reset(VaultProtectionType.Password)
         vaultService.reset(VaultProtectionType.Biometric)
@@ -56,6 +59,7 @@ class ResetVaultUseCase @Inject constructor(
 class EraseVaultDataUseCase @Inject constructor(
     private val photoRepository: PhotoRepository,
     private val albumRepository: AlbumRepository,
+    private val tagRepository: TagRepository,
 ) {
     suspend operator fun invoke() {
         val allPhotos = photoRepository.findAllPhotosByImportDateDesc()
@@ -65,5 +69,6 @@ class EraseVaultDataUseCase @Inject constructor(
         photoRepository.deleteAll()
         albumRepository.deleteAll()
         albumRepository.unlinkAll()
+        tagRepository.deleteAll()
     }
 }

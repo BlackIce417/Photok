@@ -16,15 +16,21 @@
 
 package dev.leonlatsch.photok.gallery.ui.compose
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +40,7 @@ import dev.leonlatsch.photok.gallery.components.MultiSelectionState
 import dev.leonlatsch.photok.gallery.components.PhotoGallery
 import dev.leonlatsch.photok.gallery.components.PhotoTile
 import dev.leonlatsch.photok.gallery.components.rememberMultiSelectionState
+import dev.leonlatsch.photok.gallery.search.ui.GallerySearchBar
 import dev.leonlatsch.photok.gallery.ui.GalleryUiEvent
 import dev.leonlatsch.photok.gallery.ui.GalleryUiState
 import dev.leonlatsch.photok.model.database.entity.PhotoType
@@ -50,49 +57,91 @@ fun GalleryContent(
     contentPadding: PaddingValues = PaddingValues(),
     gridState: LazyGridState = rememberLazyGridState(),
 ) {
-    PhotoGallery(
-        contentPadding = contentPadding,
-        gridState = gridState,
-        modifier = modifier.fillMaxSize(),
-        photos = uiState.photos,
-        albumName = null,
-        multiSelectionState = multiSelectionState,
-        onOpenPhoto = { handleUiEvent(GalleryUiEvent.OpenPhoto(it)) },
-        onExport = { targetUri ->
-            handleUiEvent(
-                GalleryUiEvent.OnExport(
-                    multiSelectionState.selectedItems.value.toList(),
-                    targetUri
-                )
-            )
-        },
-        onDelete = {
-            handleUiEvent(
-                GalleryUiEvent.OnDelete(
-                    multiSelectionState.selectedItems.value.toList()
-                )
-            )
-        },
-        onImportChoice = {
-            handleUiEvent(GalleryUiEvent.OnImportChoice(it))
-        },
-        additionalMultiSelectionActions = {
-            HorizontalDivider()
-            DropdownMenuItem(
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_folder),
-                        contentDescription = null
-                    )
-                },
-                text = { Text(stringResource(R.string.menu_ms_add_to_album)) },
-                onClick = {
-                    handleUiEvent(GalleryUiEvent.OnAddToAlbum)
-                    multiSelectionState.dismissMore()
-                },
+    Column(modifier = modifier.fillMaxSize()) {
+        if (!multiSelectionState.isActive.value) {
+            GallerySearchBar(
+                query = uiState.searchQuery,
+                tagSuggestions = uiState.tagSuggestions,
+                onQueryTextChange = { handleUiEvent(GalleryUiEvent.OnSearchTextChange(it)) },
+                onAddFilter = { handleUiEvent(GalleryUiEvent.OnAddSearchFilter(it)) },
+                onRemoveFilter = { handleUiEvent(GalleryUiEvent.OnRemoveSearchFilter(it)) },
+                onClearSearch = { handleUiEvent(GalleryUiEvent.OnClearSearch) },
             )
         }
-    )
+
+        if (uiState.photos.isEmpty() && uiState.searchQuery.isActive) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(contentPadding),
+            ) {
+                Text(
+                    text = stringResource(R.string.search_no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+        } else {
+            PhotoGallery(
+                contentPadding = contentPadding,
+                gridState = gridState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                photos = uiState.photos,
+                albumName = null,
+                multiSelectionState = multiSelectionState,
+                onOpenPhoto = { handleUiEvent(GalleryUiEvent.OpenPhoto(it)) },
+                onExport = { targetUri ->
+                    handleUiEvent(
+                        GalleryUiEvent.OnExport(
+                            multiSelectionState.selectedItems.value.toList(),
+                            targetUri
+                        )
+                    )
+                },
+                onDelete = {
+                    handleUiEvent(
+                        GalleryUiEvent.OnDelete(
+                            multiSelectionState.selectedItems.value.toList()
+                        )
+                    )
+                },
+                onImportChoice = {
+                    handleUiEvent(GalleryUiEvent.OnImportChoice(it))
+                },
+                additionalMultiSelectionActions = {
+                    HorizontalDivider()
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_folder),
+                                contentDescription = null
+                            )
+                        },
+                        text = { Text(stringResource(R.string.menu_ms_add_to_album)) },
+                        onClick = {
+                            handleUiEvent(GalleryUiEvent.OnAddToAlbum)
+                            multiSelectionState.dismissMore()
+                        },
+                    )
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_label),
+                                contentDescription = null
+                            )
+                        },
+                        text = { Text(stringResource(R.string.tags_manage_title)) },
+                        onClick = {
+                            handleUiEvent(GalleryUiEvent.OnManageTags)
+                            multiSelectionState.dismissMore()
+                        },
+                    )
+                }
+            )
+        }
+    }
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFFFFFF, showSystemUi = true)

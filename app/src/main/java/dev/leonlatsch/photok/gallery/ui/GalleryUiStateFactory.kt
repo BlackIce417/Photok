@@ -17,30 +17,60 @@
 package dev.leonlatsch.photok.gallery.ui
 
 import dev.leonlatsch.photok.gallery.components.PhotoTile
+import dev.leonlatsch.photok.gallery.search.domain.SearchFilter
+import dev.leonlatsch.photok.gallery.search.domain.SearchQuery
+import dev.leonlatsch.photok.gallery.tags.domain.model.Tag
 import dev.leonlatsch.photok.model.database.entity.Photo
 import dev.leonlatsch.photok.sort.domain.Sort
 import javax.inject.Inject
 
 class GalleryUiStateFactory @Inject constructor() {
     fun create(
-        photos: List<Photo>,
+        allPhotos: List<Photo>,
+        matchingPhotoUuids: Set<String>?,
+        allTags: List<Tag>,
+        searchQuery: SearchQuery,
         showAlbumSelectionDialog: Boolean,
+        showTagPickerSheet: Boolean,
         sort: Sort,
     ): GalleryUiState {
-        return if (photos.isEmpty()) {
-            GalleryUiState.Empty
-        } else {
-            GalleryUiState.Content(
-                photos = photos.map {
-                    PhotoTile(
-                        fileName = it.fileName,
-                        type = it.type,
-                        uuid = it.uuid,
-                    )
-                },
-                showAlbumSelectionDialog = showAlbumSelectionDialog,
-                sort = sort,
-            )
+        if (allPhotos.isEmpty()) {
+            return GalleryUiState.Empty
         }
+
+        val visiblePhotos = if (matchingPhotoUuids == null) {
+            allPhotos
+        } else {
+            allPhotos.filter { it.uuid in matchingPhotoUuids }
+        }
+
+        val selectedTagUuids = searchQuery.filters
+            .filterIsInstance<SearchFilter.TagFilter>()
+            .map { it.tagUuid }
+            .toSet()
+
+        val trimmedText = searchQuery.text.trim()
+        val suggestions = if (trimmedText.isEmpty()) {
+            emptyList()
+        } else {
+            allTags.filter { tag ->
+                tag.uuid !in selectedTagUuids && tag.name.contains(trimmedText, ignoreCase = true)
+            }
+        }
+
+        return GalleryUiState.Content(
+            photos = visiblePhotos.map {
+                PhotoTile(
+                    fileName = it.fileName,
+                    type = it.type,
+                    uuid = it.uuid,
+                )
+            },
+            searchQuery = searchQuery,
+            tagSuggestions = suggestions,
+            showAlbumSelectionDialog = showAlbumSelectionDialog,
+            showTagPickerSheet = showTagPickerSheet,
+            sort = sort,
+        )
     }
 }

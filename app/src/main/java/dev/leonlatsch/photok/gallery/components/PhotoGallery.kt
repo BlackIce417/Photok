@@ -110,6 +110,7 @@ fun PhotoGallery(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     gridState: LazyGridState = rememberLazyGridState(),
+    showImportButton: Boolean = true,
 ) {
     val activity = LocalActivity.current
     var importMenuBottomSheetVisible by remember { mutableStateOf(false) }
@@ -132,7 +133,7 @@ fun PhotoGallery(
         )
 
         AnimatedVisibility(
-            visible = multiSelectionState.isActive.value.not(),
+            visible = showImportButton && multiSelectionState.isActive.value.not(),
             enter = slideInVertically { it },
             exit = slideOutVertically { it },
             modifier = Modifier

@@ -17,9 +17,10 @@
 package dev.leonlatsch.photok.gallery.ui
 
 import android.net.Uri
-import dev.leonlatsch.photok.sort.domain.Sort
 import dev.leonlatsch.photok.gallery.components.ImportChoice
 import dev.leonlatsch.photok.gallery.components.PhotoTile
+import dev.leonlatsch.photok.gallery.search.domain.SearchFilter
+import dev.leonlatsch.photok.sort.domain.Sort
 
 sealed interface GalleryUiEvent {
     data class OpenPhoto(val item: PhotoTile) : GalleryUiEvent
@@ -27,6 +28,12 @@ sealed interface GalleryUiEvent {
     data class OnExport(val items: List<String>, val target: Uri?) : GalleryUiEvent
     data object OnAddToAlbum : GalleryUiEvent
     data object CancelAlbumSelection : GalleryUiEvent
+    data object OnManageTags : GalleryUiEvent
+    data object CancelTagSelection : GalleryUiEvent
+    data class OnSearchTextChange(val text: String) : GalleryUiEvent
+    data class OnAddSearchFilter(val filter: SearchFilter) : GalleryUiEvent
+    data class OnRemoveSearchFilter(val filter: SearchFilter) : GalleryUiEvent
+    data object OnClearSearch : GalleryUiEvent
     data class OnImportChoice(val choice: ImportChoice) : GalleryUiEvent
     data class SortChanged(val sort: Sort) : GalleryUiEvent
 }

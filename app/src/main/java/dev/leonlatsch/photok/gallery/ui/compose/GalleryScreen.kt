@@ -22,8 +22,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +41,7 @@ import dev.leonlatsch.photok.gallery.components.AlbumPickerDialog
 import dev.leonlatsch.photok.gallery.components.ImportSharedDialog
 import dev.leonlatsch.photok.gallery.components.MultiSelectionBackHandler
 import dev.leonlatsch.photok.gallery.components.rememberMultiSelectionState
+import dev.leonlatsch.photok.gallery.tags.ui.TagPickerSheet
 import dev.leonlatsch.photok.gallery.ui.GalleryUiEvent
 import dev.leonlatsch.photok.gallery.ui.GalleryUiState
 import dev.leonlatsch.photok.gallery.ui.GalleryViewModel
@@ -73,7 +76,7 @@ fun GalleryScreen(
         PhotoActionsNavigator.navigate(action, fragmentActivity, navigator)
     }
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val gridState = rememberLazyGridState()
 
     ScrollToTopEffect(scrollBehavior.state) {
@@ -82,10 +85,14 @@ fun GalleryScreen(
 
     Scaffold(
         topBar = {
-            LargeTopAppBar(
-                title = { AppName() },
+            TopAppBar(
+                title = { AppName(fontSize = 28.sp) },
                 windowInsets = WindowInsets.statusBars,
                 scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                ),
                 actions = {
                     if (uiState is GalleryUiState.Content) {
                         val sort = (uiState as GalleryUiState.Content).sort
@@ -144,6 +151,15 @@ fun GalleryScreen(
                     selectedItemIds = multiSelectionState.selectedItems.value.toList(),
                     onAlbumSelected = { multiSelectionState.cancelSelection() },
                     onDismissRequest = { viewModel.handleUiEvent(GalleryUiEvent.CancelAlbumSelection) }
+                )
+
+                TagPickerSheet(
+                    visible = contentUiState.showTagPickerSheet,
+                    selectedPhotoIds = multiSelectionState.selectedItems.value.toList(),
+                    onDismissRequest = {
+                        viewModel.handleUiEvent(GalleryUiEvent.CancelTagSelection)
+                        multiSelectionState.cancelSelection()
+                    }
                 )
             }
         }

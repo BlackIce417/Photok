@@ -46,6 +46,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.leonlatsch.photok.R
 import dev.leonlatsch.photok.databinding.BindingConverters
+import dev.leonlatsch.photok.gallery.tags.domain.model.Tag
+import dev.leonlatsch.photok.gallery.tags.ui.PhotoTagsSection
 import dev.leonlatsch.photok.imageviewer.ui.forceLightSystemBarIcons
 import dev.leonlatsch.photok.model.database.entity.Photo
 import dev.leonlatsch.photok.model.database.entity.PhotoType
@@ -61,6 +63,8 @@ fun ImageDetailsSheet(
     visible: Boolean,
     onDismissRequest: () -> Unit,
     photo: Photo,
+    onTagClick: (Tag) -> Unit = {},
+    onAddTagClick: () -> Unit = {},
 ) {
 
     val dateFormat = remember {
@@ -106,6 +110,14 @@ fun ImageDetailsSheet(
                 Text(
                     text = formattedDateImported,
                     fontWeight = FontWeight.Medium,
+                )
+
+                Spacer(Modifier.height(Dimens.spacingLarge))
+
+                PhotoTagsSection(
+                    photoUuid = photo.uuid,
+                    onTagClick = onTagClick,
+                    onAddTagClick = onAddTagClick,
                 )
 
                 Spacer(Modifier.height(Dimens.spacingLarge))

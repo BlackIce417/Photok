@@ -96,8 +96,6 @@ import dev.leonlatsch.photok.navigation.LocalNavigator
 import dev.leonlatsch.photok.other.extensions.launchAndIgnoreTimer
 import dev.leonlatsch.photok.other.extensions.show
 import dev.leonlatsch.photok.other.extensions.startActivityAndIgnoreTimer
-import dev.leonlatsch.photok.other.openUrl
-import dev.leonlatsch.photok.other.sendEmail
 import dev.leonlatsch.photok.other.setAppDesign
 import dev.leonlatsch.photok.pro.intruderwarnings.rememberIntruderWarningCount
 import dev.leonlatsch.photok.pro.navigation.ProRoute
@@ -217,48 +215,8 @@ fun SettingsCallbacks(
             false
         }
 
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_FEEDBACK) {
-            val email = context.getString(R.string.settings_other_feedback_mail_emailaddress)
-            val subject =
-                "${context.getString(R.string.settings_other_feedback_mail_subject)} (App ${BuildConfig.VERSION_NAME} / Android ${Build.VERSION.RELEASE})"
-            val text = context.getString(R.string.settings_other_feedback_mail_body)
-
-            context.sendEmail(
-                email = email,
-                subject = subject,
-                text = text,
-                chooserTitle = context.getString(R.string.settings_other_feedback_title)
-            )
-            false
-        }
-
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_SOURCECODE) {
-            context.openUrl(context.getString(R.string.settings_other_sourcecode_url))
-            false
-        }
-
         viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_TELEMETRY) {
             showUsageDataSheet = true
-            false
-        }
-
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_WEBSITE) {
-            context.openUrl(context.getString(R.string.about_photok_website_url))
-            false
-        }
-
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_PRIVACY_POLICY) {
-            context.openUrl(context.getString(R.string.about_privacy_policy_url))
-            false
-        }
-
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_ACKNOWLEDGEMENTS) {
-            navigator.navigate(AppRoute.Acknowledgements)
-            false
-        }
-
-        viewModel.registerPreferenceCallback(SettingsActionKeys.KEY_ACTION_IMPRINT) {
-            navigator.navigate(AppRoute.Imprint)
             false
         }
     }
@@ -467,8 +425,6 @@ private fun SettingsPreferenceSections(
                 }
             }
         }
-
-        DeveloperSection()
 
         SettingsFooter()
     }

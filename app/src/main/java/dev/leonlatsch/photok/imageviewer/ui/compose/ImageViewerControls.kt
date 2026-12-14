@@ -68,9 +68,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.leonlatsch.photok.R
 import dev.leonlatsch.photok.gallery.components.AlbumPickerDialog
+import dev.leonlatsch.photok.gallery.tags.ui.TagPickerSheet
 import dev.leonlatsch.photok.imageviewer.ui.ImageViewerItem
 import dev.leonlatsch.photok.imageviewer.ui.ImageViewerUiEvent
 import dev.leonlatsch.photok.imageviewer.ui.ImageViewerUiState
+import dev.leonlatsch.photok.main.ui.navigation.AppRoute
+import dev.leonlatsch.photok.navigation.LocalNavigator
 import dev.leonlatsch.photok.other.extensions.launchAndIgnoreTimer
 import dev.leonlatsch.photok.settings.ui.compose.LocalConfig
 import dev.leonlatsch.photok.ui.components.ConfirmationDialog
@@ -238,6 +241,17 @@ fun ImageViewerControls(
                             },
                         )
                         BottomActionItem(
+                            text = stringResource(R.string.tags_section_title),
+                            icon = R.drawable.ic_label,
+                            action = {
+                                handleUiEvent(
+                                    ImageViewerUiEvent.UpdateCurrentDialog(
+                                        ImageViewerUiState.Dialog.TagPicker
+                                    )
+                                )
+                            },
+                        )
+                        BottomActionItem(
                             text = stringResource(R.string.common_delete),
                             icon = R.drawable.ic_delete,
                             action = {
@@ -304,6 +318,14 @@ fun ImageViewerControls(
         AlbumPickerDialog(
             visible = uiState.inputs.currentDialog == ImageViewerUiState.Dialog.AlbumPicker,
             selectedItemIds = if (currentItem == null) emptyList() else listOf(currentItem.photo.uuid),
+            onDismissRequest = {
+                handleUiEvent(ImageViewerUiEvent.UpdateCurrentDialog(null))
+            },
+        )
+
+        TagPickerSheet(
+            visible = uiState.inputs.currentDialog == ImageViewerUiState.Dialog.TagPicker,
+            selectedPhotoIds = if (currentItem == null) emptyList() else listOf(currentItem.photo.uuid),
             onDismissRequest = {
                 handleUiEvent(ImageViewerUiEvent.UpdateCurrentDialog(null))
             },
@@ -507,13 +529,22 @@ private fun MoreMenu(
         )
     }
 
+    val navigator = LocalNavigator.current
+
     currentItem?.let {
         ImageDetailsSheet(
             visible = uiState.inputs.currentDialog == ImageViewerUiState.Dialog.DetailsSheet,
             onDismissRequest = {
                 handleUiEvent(ImageViewerUiEvent.UpdateCurrentDialog(null))
             },
-            photo = it.photo
+            photo = it.photo,
+            onTagClick = { tag ->
+                handleUiEvent(ImageViewerUiEvent.UpdateCurrentDialog(null))
+                navigator.navigate(AppRoute.TagDetail(tag.uuid))
+            },
+            onAddTagClick = {
+                handleUiEvent(ImageViewerUiEvent.UpdateCurrentDialog(ImageViewerUiState.Dialog.TagPicker))
+            },
         )
     }
 }

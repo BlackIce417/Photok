@@ -86,6 +86,7 @@ data class ImageViewerUiState(
         ConfirmExport,
         MoreMenu,
         AlbumPicker,
+        TagPicker,
         DetailsSheet
     }
 }

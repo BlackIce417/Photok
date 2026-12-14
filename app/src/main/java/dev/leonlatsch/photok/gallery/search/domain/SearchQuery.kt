@@ -14,17 +14,24 @@
  *   limitations under the License.
  */
 
-package dev.leonlatsch.photok.settings.ui.acknowledgements
+package dev.leonlatsch.photok.gallery.search.domain
 
 /**
- * Raw entry as it is stored in the contributors asset file.
- *
- * @since 1.2.0
- * @author Leon Latsch
+ * Extensible search filter dimensions.
+ * Add new filter types here (e.g. MediaTypeFilter, DateRangeFilter, FileNameFilter)
+ * and bind a corresponding [SearchMatcher] via Hilt @IntoSet.
  */
-data class CreditEntry(
-    val contribution: String = "",
-    val name: String = "",
-    val contact: String = "",
-    val website: String = "",
-)
+sealed interface SearchFilter {
+    data class TagFilter(
+        val tagUuid: String,
+        val tagName: String,
+    ) : SearchFilter
+}
+
+data class SearchQuery(
+    val text: String = "",
+    val filters: List<SearchFilter> = emptyList(),
+) {
+    val isActive: Boolean
+        get() = text.isNotBlank() || filters.isNotEmpty()
+}

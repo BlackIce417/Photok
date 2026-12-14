@@ -24,6 +24,7 @@ import dev.leonlatsch.photok.io.VaultCacheStorage
 import dev.leonlatsch.photok.io.VaultFileStorage
 import dev.leonlatsch.photok.model.database.dao.AlbumDao
 import dev.leonlatsch.photok.model.database.dao.PhotoDao
+import dev.leonlatsch.photok.model.database.dao.TagDao
 import dev.leonlatsch.photok.model.database.entity.Photo
 import dev.leonlatsch.photok.model.database.entity.PhotoType
 import dev.leonlatsch.photok.model.io.CreateThumbnailsUseCase
@@ -55,6 +56,7 @@ import javax.inject.Inject
 class PhotoRepository @Inject constructor(
     private val photoDao: PhotoDao,
     private val albumDao: AlbumDao,
+    private val tagDao: TagDao,
     private val vaultFileStorage: VaultFileStorage,
     private val vaultCacheStorage: VaultCacheStorage,
     private val createThumbnail: CreateThumbnailsUseCase,
@@ -252,6 +254,7 @@ class PhotoRepository @Inject constructor(
         if (success) {
             deleteInternalPhotoData(photo)
             albumDao.unlink(photo.uuid)
+            tagDao.unlinkPhoto(photo.uuid)
         }
 
         return success

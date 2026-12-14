@@ -27,15 +27,18 @@ import dev.leonlatsch.photok.encryption.data.VaultProtectionDao
 import dev.leonlatsch.photok.encryption.data.VaultProtectionTable
 import dev.leonlatsch.photok.model.database.dao.AlbumDao
 import dev.leonlatsch.photok.model.database.dao.PhotoDao
+import dev.leonlatsch.photok.model.database.dao.TagDao
 import dev.leonlatsch.photok.model.database.entity.AlbumTable
 import dev.leonlatsch.photok.model.database.entity.Photo
+import dev.leonlatsch.photok.model.database.entity.TagTable
 import dev.leonlatsch.photok.model.database.ref.AlbumPhotoCrossRefTable
+import dev.leonlatsch.photok.model.database.ref.PhotoTagCrossRefTable
 import dev.leonlatsch.photok.pro.intruderwarnings.data.IntruderWarningDao
 import dev.leonlatsch.photok.pro.intruderwarnings.data.IntruderWarningTable
 import dev.leonlatsch.photok.sort.data.db.SortDao
 import dev.leonlatsch.photok.sort.data.db.model.SortTable
 
-private const val DATABASE_VERSION = 7
+private const val DATABASE_VERSION = 8
 const val DATABASE_NAME = "photok.db"
 
 @Database(
@@ -43,6 +46,8 @@ const val DATABASE_NAME = "photok.db"
         Photo::class,
         AlbumTable::class,
         AlbumPhotoCrossRefTable::class,
+        TagTable::class,
+        PhotoTagCrossRefTable::class,
         SortTable::class,
         VaultProtectionTable::class,
         IntruderWarningTable::class,
@@ -74,6 +79,10 @@ const val DATABASE_NAME = "photok.db"
             from = 6,
             to = 7,
         ),
+        AutoMigration(
+            from = 7,
+            to = 8,
+        ),
     ]
 )
 @TypeConverters(Converters::class)
@@ -82,6 +91,7 @@ abstract class PhotokDatabase : RoomDatabase() {
     abstract fun getPhotoDao(): PhotoDao
 
     abstract fun getAlbumDao(): AlbumDao
+    abstract fun getTagDao(): TagDao
     abstract fun getSortDao(): SortDao
     abstract fun getVaultProtectionDao(): VaultProtectionDao
     abstract fun getIntruderWarningDao(): IntruderWarningDao

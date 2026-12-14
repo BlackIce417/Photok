@@ -32,16 +32,13 @@ sealed interface AppRoute : NavKey {
     data class AlbumDetail(val albumUuid: String) : AppRoute
 
     @Serializable
+    data class TagDetail(val tagUuid: String) : AppRoute
+
+    @Serializable
     data class ImageViewer(val photoUuid: String, val albumUuid: String?) : AppRoute
 
     @Serializable
     data object Settings : AppRoute
-
-    @Serializable
-    data object Acknowledgements : AppRoute
-
-    @Serializable
-    data object Imprint : AppRoute
 
     @Serializable
     data object HideApp : AppRoute

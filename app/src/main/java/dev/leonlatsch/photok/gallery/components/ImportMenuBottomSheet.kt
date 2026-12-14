@@ -68,6 +68,7 @@ import dev.leonlatsch.photok.ui.theme.Colors
 import kotlinx.coroutines.launch
 
 sealed interface ImportChoice {
+    data object AddFromVault : ImportChoice
     data class AddNewFiles(val fileUris: List<Uri>) : ImportChoice
     data class RestoreBackup(val backupUri: Uri) : ImportChoice
 }
@@ -138,6 +139,20 @@ private fun ImportMenuDialogContent(
         modifier = modifier.padding(bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        if (albumName != null) {
+            ImportMenuItem(
+                text = stringResource(R.string.import_menu_from_vault_title),
+                description = stringResource(R.string.import_menu_from_vault_description),
+                iconPainter = painterResource(R.drawable.ic_gallery_thumbnail),
+                onClick = {
+                    onDismissRequest()
+                    onImportChoice(ImportChoice.AddFromVault)
+                }
+            )
+
+            HorizontalDivider()
+        }
+
         ImportMenuItem(
             text = stringResource(R.string.import_menu_new_files_title),
             description = stringResource(R.string.import_menu_new_files_description),

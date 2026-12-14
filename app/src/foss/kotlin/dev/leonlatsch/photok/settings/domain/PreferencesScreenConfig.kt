@@ -56,19 +56,7 @@ val PrefsScreenConfig = PreferenceScreenConfig(
             title = R.string.settings_category_support,
             summary = null,
             preferences = listOf(
-                AppPreferences.Feedback,
                 AppPreferences.Telemetry,
-            ),
-        ),
-        PreferenceSection(
-            title = R.string.settings_other_about_title,
-            summary = null,
-            preferences = listOf(
-                AppPreferences.Website,
-                AppPreferences.PrivacyPolicy,
-                AppPreferences.SourceCode,
-                AppPreferences.Acknowledgements,
-                AppPreferences.Imprint,
             ),
         ),
     ),

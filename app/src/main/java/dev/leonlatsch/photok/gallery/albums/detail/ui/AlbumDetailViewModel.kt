@@ -38,6 +38,7 @@ import dev.leonlatsch.photok.sort.domain.SortRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -65,6 +66,8 @@ class AlbumDetailViewModel @AssistedInject constructor(
     private val pinnedPhotoIdsFlow = albumsRepository.observePinnedPhotoUUIDs(albumUUID)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptySet())
 
+    private val showVaultPhotoPickerFlow = MutableStateFlow(false)
+
     private val photoActionsChannel = Channel<PhotoAction>(Channel.UNLIMITED)
     val photoActions = photoActionsChannel.receiveAsFlow()
 
@@ -72,7 +75,8 @@ class AlbumDetailViewModel @AssistedInject constructor(
         albumFlow,
         sortFlow,
         pinnedPhotoIdsFlow,
-    ) { album, sort, pinnedIds ->
+        showVaultPhotoPickerFlow,
+    ) { album, sort, pinnedIds, showVaultPhotoPicker ->
         AlbumDetailUiState(
             albumId = album.uuid,
             albumName = album.name,
@@ -86,6 +90,7 @@ class AlbumDetailViewModel @AssistedInject constructor(
             },
             sort = sort,
             pinnedPhotoIds = pinnedIds,
+            showVaultPhotoPicker = showVaultPhotoPicker,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), AlbumDetailUiState())
 
@@ -150,6 +155,16 @@ class AlbumDetailViewModel @AssistedInject constructor(
 
             is AlbumDetailUiEvent.RenameAlbum -> renameAlbum(event.newName)
             is AlbumDetailUiEvent.OnImportChoice -> onImportChoice(event.choice)
+            is AlbumDetailUiEvent.AddFromVault -> viewModelScope.launch {
+                albumsRepository.link(event.items, albumFlow.value.uuid)
+                showVaultPhotoPickerFlow.value = false
+                navEventsChannel.trySend(
+                    ShowToast(resources.getString(R.string.import_menu_from_vault_added))
+                )
+            }
+            AlbumDetailUiEvent.DismissVaultPhotoPicker -> {
+                showVaultPhotoPickerFlow.value = false
+            }
             is AlbumDetailUiEvent.SortChanged -> viewModelScope.launch {
                 sortRepository.updateSortFor(albumUuid = albumUUID, sort = event.sort)
             }
@@ -161,6 +176,11 @@ class AlbumDetailViewModel @AssistedInject constructor(
 
     private fun onImportChoice(choice: ImportChoice) {
         val navEvent = when (choice) {
+            ImportChoice.AddFromVault -> {
+                showVaultPhotoPickerFlow.value = true
+                return
+            }
+
             is ImportChoice.AddNewFiles -> AlbumDetailNavigator.NavigationEvent.StartImport(
                 fileUris = choice.fileUris,
                 albumUuid = albumFlow.value.uuid,

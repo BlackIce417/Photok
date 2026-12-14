@@ -504,4 +504,31 @@
     <string name="recovery_phrase_copied_description">Paste it somewhere safe outside this phone</string>
     <string name="recovery_phrase_screenshot_title">Screenshot taken</string>
     <string name="recovery_phrase_screenshot_description">Look for it in your Screenshots album</string>
+
+    <!-- TAGS -->
+    <string name="tags_section_title">Tags</string>
+    <string name="tags_manage_title">Manage tags</string>
+    <string name="tags_add_button">Add tag</string>
+    <string name="tags_input_hint">Search or create tag</string>
+    <string name="tags_create_action">Create tag</string>
+    <string name="tags_create_new">Create \"%1$s\"</string>
+    <string name="tags_empty_hint">No tags yet. Type above to create one.</string>
+    <string name="tags_current_empty">No tags added yet</string>
+    <string name="tags_rename">Rename tag</string>
+    <string name="tags_delete">Delete tag</string>
+    <string name="tags_delete_confirmation">Delete tag \"%1$s\"? Your photos will not be deleted.</string>
+    <string name="tags_remove_from_selected">Remove tag from selected</string>
+    <string name="tags_detail_empty">No items with this tag</string>
+
+    <!-- SEARCH -->
+    <string name="search_gallery_hint">Search…</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_remove_filter">Remove filter</string>
+    <string name="search_no_results">No matching items</string>
+    <string name="gallery_item_count">%1$d items</string>
+    <string name="import_menu_from_vault_title">Add from All Files</string>
+    <string name="import_menu_from_vault_description">Select photos and videos already in your vault</string>
+    <string name="import_menu_from_vault_empty">All vault files are already in this album</string>
+    <string name="import_menu_from_vault_add">Add</string>
+    <string name="import_menu_from_vault_added">Added to album</string>
 </resources>

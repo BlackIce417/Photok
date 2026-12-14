@@ -25,6 +25,9 @@ import dev.leonlatsch.photok.R
 import dev.leonlatsch.photok.gallery.albums.domain.AlbumRepository
 import dev.leonlatsch.photok.gallery.components.ImportChoice
 import dev.leonlatsch.photok.gallery.components.PhotoTile
+import dev.leonlatsch.photok.gallery.search.domain.GallerySearchEngine
+import dev.leonlatsch.photok.gallery.search.domain.SearchQuery
+import dev.leonlatsch.photok.gallery.tags.domain.TagRepository
 import dev.leonlatsch.photok.gallery.ui.importing.SharedUrisStore
 import dev.leonlatsch.photok.gallery.ui.navigation.GalleryNavigationEvent
 import dev.leonlatsch.photok.gallery.ui.navigation.PhotoAction
@@ -41,12 +44,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class GalleryViewModel @Inject constructor(
     photoRepository: PhotoRepository,
+    tagRepository: TagRepository,
+    private val searchEngine: GallerySearchEngine,
     private val galleryUiStateFactory: GalleryUiStateFactory,
     private val sortRepository: SortRepository,
 ) : ViewModel() {
@@ -58,14 +64,49 @@ class GalleryViewModel @Inject constructor(
         photoRepository.observeAll(sort)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), listOf())
 
+    private val tagsFlow = tagRepository.observeAllTags()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
+
+    private val searchQuery = MutableStateFlow(SearchQuery())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val matchingPhotoUuidsFlow = searchQuery.flatMapLatest { query ->
+        searchEngine.observeMatchingPhotoUuids(query)
+    }
+
     private val showAlbumSelectionDialog = MutableStateFlow(false)
+    private val showTagPickerSheet = MutableStateFlow(false)
+
+    private val dialogStateFlow = combine(
+        showAlbumSelectionDialog,
+        showTagPickerSheet,
+    ) { showAlbum, showTag ->
+        showAlbum to showTag
+    }
+
+    private val searchStateFlow = combine(
+        searchQuery,
+        matchingPhotoUuidsFlow,
+        tagsFlow,
+    ) { query, matchingUuids, tags ->
+        Triple(query, matchingUuids, tags)
+    }
 
     val uiState: StateFlow<GalleryUiState> = combine(
         photosFlow,
-        showAlbumSelectionDialog,
+        searchStateFlow,
+        dialogStateFlow,
         sortFlow,
-    ) { photos, showAlbumSelection, sort ->
-        galleryUiStateFactory.create(photos, showAlbumSelection, sort)
+    ) { photos, (query, matchingUuids, tags), (showAlbumSelection, showTagPicker), sort ->
+        galleryUiStateFactory.create(
+            allPhotos = photos,
+            matchingPhotoUuids = matchingUuids,
+            allTags = tags,
+            searchQuery = query,
+            showAlbumSelectionDialog = showAlbumSelection,
+            showTagPickerSheet = showTagPicker,
+            sort = sort,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), GalleryUiState.Empty)
 
     private val eventsChannel = Channel<GalleryNavigationEvent>(Channel.UNLIMITED)
@@ -81,6 +122,21 @@ class GalleryViewModel @Inject constructor(
             is GalleryUiEvent.OnExport -> onExportSelectedItems(event.items, event.target)
             is GalleryUiEvent.OnAddToAlbum -> showAlbumSelectionDialog.value = true
             GalleryUiEvent.CancelAlbumSelection -> showAlbumSelectionDialog.value = false
+            GalleryUiEvent.OnManageTags -> showTagPickerSheet.value = true
+            GalleryUiEvent.CancelTagSelection -> showTagPickerSheet.value = false
+            is GalleryUiEvent.OnSearchTextChange -> searchQuery.update { it.copy(text = event.text) }
+            is GalleryUiEvent.OnAddSearchFilter -> searchQuery.update { current ->
+                val updated = if (event.filter in current.filters) {
+                    current.filters
+                } else {
+                    current.filters + event.filter
+                }
+                current.copy(text = "", filters = updated)
+            }
+            is GalleryUiEvent.OnRemoveSearchFilter -> searchQuery.update { current ->
+                current.copy(filters = current.filters - event.filter)
+            }
+            GalleryUiEvent.OnClearSearch -> searchQuery.value = SearchQuery()
             is GalleryUiEvent.OnImportChoice -> onImportChoice(event.choice)
             is GalleryUiEvent.SortChanged -> viewModelScope.launch {
                 sortRepository.updateSortFor(albumUuid = null, sort = event.sort)
@@ -90,6 +146,7 @@ class GalleryViewModel @Inject constructor(
 
     private fun onImportChoice(choice: ImportChoice) {
         val navEvent = when (choice) {
+            ImportChoice.AddFromVault -> return
             is ImportChoice.AddNewFiles -> GalleryNavigationEvent.StartImport(
                 fileUris = choice.fileUris,
                 importSource = ImportSource.InApp,

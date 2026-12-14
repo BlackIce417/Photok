@@ -49,19 +49,6 @@ fun SettingsFooter() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.outline,
         )
-
-        Text(
-            text = stringResource(R.string.about_made_with_love),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outline,
-        )
-
-        Text(
-            text = stringResource(R.string.common_copyright_notice),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.padding(top = Dimens.spacingSmall)
-        )
     }
 }
 

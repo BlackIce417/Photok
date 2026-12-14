@@ -501,4 +501,31 @@
     <string name="recovery_phrase_copied_description">把它粘贴到这部手机以外的安全之处</string> <!-- TODO: machine translated | EN: Paste it somewhere safe outside this phone -->
     <string name="recovery_phrase_screenshot_title">已截屏</string> <!-- TODO: machine translated | EN: Screenshot taken -->
     <string name="recovery_phrase_screenshot_description">在你的“截屏”相簿中查找</string> <!-- TODO: machine translated | EN: Look for it in your Screenshots album -->
+
+    <!-- TAGS -->
+    <string name="tags_section_title">标签</string> <!-- TODO: machine translated | EN: Tags -->
+    <string name="tags_manage_title">管理标签</string> <!-- TODO: machine translated | EN: Manage tags -->
+    <string name="tags_add_button">添加标签</string> <!-- TODO: machine translated | EN: Add tag -->
+    <string name="tags_input_hint">搜索或新建标签</string> <!-- TODO: machine translated | EN: Search or create tag -->
+    <string name="tags_create_action">新建标签</string> <!-- TODO: machine translated | EN: Create tag -->
+    <string name="tags_create_new">新建“%1$s”</string> <!-- TODO: machine translated | EN: Create "%1$s" -->
+    <string name="tags_empty_hint">还没有标签，在上方输入即可创建。</string> <!-- TODO: machine translated | EN: No tags yet. Type above to create one. -->
+    <string name="tags_current_empty">当前媒体暂无标签</string> <!-- TODO: machine translated | EN: No tags added yet -->
+    <string name="tags_rename">重命名标签</string> <!-- TODO: machine translated | EN: Rename tag -->
+    <string name="tags_delete">删除标签</string> <!-- TODO: machine translated | EN: Delete tag -->
+    <string name="tags_delete_confirmation">确定删除标签“%1$s”？不会删除你的照片。</string> <!-- TODO: machine translated | EN: Delete tag "%1$s"? Your photos will not be deleted. -->
+    <string name="tags_remove_from_selected">从选中项移除此标签</string> <!-- TODO: machine translated | EN: Remove tag from selected -->
+    <string name="tags_detail_empty">此标签下暂无内容</string> <!-- TODO: machine translated | EN: No items with this tag -->
+
+    <!-- SEARCH -->
+    <string name="search_gallery_hint">搜索…</string> <!-- TODO: machine translated | EN: Search… -->
+    <string name="search_clear">清空搜索</string> <!-- TODO: machine translated | EN: Clear search -->
+    <string name="search_remove_filter">移除筛选条件</string> <!-- TODO: machine translated | EN: Remove filter -->
+    <string name="search_no_results">没有找到匹配的媒体</string> <!-- TODO: machine translated | EN: No matching items -->
+    <string name="gallery_item_count">%1$d 项</string> <!-- TODO: machine translated | EN: %1$d items -->
+    <string name="import_menu_from_vault_title">从所有文件中添加</string> <!-- TODO: machine translated | EN: Add from All Files -->
+    <string name="import_menu_from_vault_description">选择已在保险箱中的照片和视频</string> <!-- TODO: machine translated | EN: Select photos and videos already in your vault -->
+    <string name="import_menu_from_vault_empty">所有文件都已在此相簿中</string> <!-- TODO: machine translated | EN: All vault files are already in this album -->
+    <string name="import_menu_from_vault_add">添加</string> <!-- TODO: machine translated | EN: Add -->
+    <string name="import_menu_from_vault_added">已添加到相簿</string> <!-- TODO: machine translated | EN: Added to album -->
 </resources>

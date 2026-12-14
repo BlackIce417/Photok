@@ -29,6 +29,8 @@ sealed interface AlbumDetailUiEvent {
     data object DeleteAlbum : AlbumDetailUiEvent
     data class RenameAlbum(val newName: String) : AlbumDetailUiEvent
     data class OnImportChoice(val choice: ImportChoice) : AlbumDetailUiEvent
+    data class AddFromVault(val items: List<String>) : AlbumDetailUiEvent
+    data object DismissVaultPhotoPicker : AlbumDetailUiEvent
     data class SortChanged(val sort: Sort) : AlbumDetailUiEvent
     data class SetPinned(val items: List<String>, val pinned: Boolean) : AlbumDetailUiEvent
 }

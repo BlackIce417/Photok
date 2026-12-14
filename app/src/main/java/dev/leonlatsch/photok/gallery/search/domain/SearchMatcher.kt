@@ -14,25 +14,15 @@
  *   limitations under the License.
  */
 
-package dev.leonlatsch.photok.settings.ui.acknowledgements
+package dev.leonlatsch.photok.gallery.search.domain
+
+import kotlinx.coroutines.flow.Flow
 
 /**
- * State of the acknowledgements screen.
- *
- * @since 1.2.0
- * @author Leon Latsch
+ * Strategy interface for one search dimension.
+ * Return a Flow emitting `null` when this matcher does not apply to [query],
+ * or a `Set<String>` of matching photo UUIDs when active.
  */
-data class AcknowledgementsUiState(
-    val contributors: List<Contributor> = emptyList(),
-)
-
-/**
- * A single contributor, ready to be displayed.
- */
-data class Contributor(
-    val name: String,
-    val contribution: String,
-    val contact: String,
-    val website: String,
-    val websiteUrl: String,
-)
+interface SearchMatcher {
+    fun observeMatchingPhotoUuids(query: SearchQuery): Flow<Set<String>?>
+}

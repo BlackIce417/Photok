@@ -78,6 +78,10 @@ object AppModule {
     fun provideAlbumDao(database: PhotokDatabase) = database.getAlbumDao()
 
     @Provides
+    @Singleton
+    fun provideTagDao(database: PhotokDatabase) = database.getTagDao()
+
+    @Provides
     fun provideIntruderWarningDao(database: PhotokDatabase) = database.getIntruderWarningDao()
 
     @Provides

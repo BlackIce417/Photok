@@ -1,4 +1,4 @@
-import com.android.sdklib.AndroidVersion.VersionCodes
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -17,12 +17,12 @@ apply(plugin = "com.android.legacy-kapt")
 apply(plugin = "dagger.hilt.android.plugin")
 
 android {
-    compileSdk = VersionCodes.CINNAMON_BUN
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "dev.leonlatsch.photok"
-        minSdk = VersionCodes.P
-        targetSdk = VersionCodes.CINNAMON_BUN
+        minSdk = 28
+        targetSdk = 37
 
         versionCode = appVersionCode.toInt()
         versionName = appVersionName
@@ -56,6 +56,25 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            val localProps = Properties().apply {
+                val propsFile = rootProject.file("local.properties")
+                if (propsFile.exists()) {
+                    propsFile.inputStream().use { load(it) }
+                }
+            }
+            val storePath = localProps.getProperty("release.storeFile")
+            val keystoreFile = storePath?.let { file(it) }
+            if (keystoreFile != null && keystoreFile.exists()) {
+                storeFile = keystoreFile
+                storePassword = localProps.getProperty("release.storePassword")
+                keyAlias = localProps.getProperty("release.keyAlias")
+                keyPassword = localProps.getProperty("release.keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             isDebuggable = true
@@ -63,6 +82,7 @@ android {
 
         getByName("release") {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("release")
 
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

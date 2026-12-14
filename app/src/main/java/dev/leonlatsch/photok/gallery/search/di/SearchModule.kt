@@ -13,18 +13,22 @@
  *   See the License for the specific language governing permissions and
  *   limitations under the License.
  */
-package dev.leonlatsch.photok.settings.domain
 
-object Imprint {
-    const val NAME = "Leon Latsch"
-    val addressLines = listOf(
-        "c/o Werneburg Internet Marketing und Publikations-Service",
-        "Philipp-Kühner-Straße 2",
-        "99817 Eisenach",
-    )
-    const val PHONE = "+49 (0) 179 1567327"
-    const val PHONE_URL = "tel:+491791567327"
-    const val EMAIL = "hello@photok.app"
-    const val EMAIL_URL = "mailto:hello@photok.app"
-    const val VAT_ID = "DE465591806"
+package dev.leonlatsch.photok.gallery.search.di
+
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import dev.leonlatsch.photok.gallery.search.data.TagSearchMatcher
+import dev.leonlatsch.photok.gallery.search.domain.SearchMatcher
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class SearchModule {
+
+    @Binds
+    @IntoSet
+    abstract fun bindTagSearchMatcher(impl: TagSearchMatcher): SearchMatcher
 }

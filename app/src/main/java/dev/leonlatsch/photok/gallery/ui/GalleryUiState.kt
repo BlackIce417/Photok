@@ -16,9 +16,10 @@
 
 package dev.leonlatsch.photok.gallery.ui
 
-import android.net.Uri
-import dev.leonlatsch.photok.sort.domain.Sort
 import dev.leonlatsch.photok.gallery.components.PhotoTile
+import dev.leonlatsch.photok.gallery.search.domain.SearchQuery
+import dev.leonlatsch.photok.gallery.tags.domain.model.Tag
+import dev.leonlatsch.photok.sort.domain.Sort
 
 sealed interface GalleryUiState {
 
@@ -26,7 +27,10 @@ sealed interface GalleryUiState {
 
     data class Content(
         val photos: List<PhotoTile> = emptyList(),
+        val searchQuery: SearchQuery = SearchQuery(),
+        val tagSuggestions: List<Tag> = emptyList(),
         val showAlbumSelectionDialog: Boolean = false,
+        val showTagPickerSheet: Boolean = false,
         val sort: Sort,
     ) : GalleryUiState
 }

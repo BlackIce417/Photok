@@ -25,11 +25,5 @@ object SettingsActionKeys {
     const val KEY_ACTION_RECOVERY_PHRASE = "action_recovery_phrase"
     const val KEY_ACTION_BRUTEFORCE_PROTECTION = "action_bruteforce_protection"
     const val KEY_ACTION_INTRUDER_WARNINGS = "action_intruder_warnings"
-    const val KEY_ACTION_FEEDBACK = "action_feedback"
-    const val KEY_ACTION_SOURCECODE = "action_sourcecode"
     const val KEY_ACTION_TELEMETRY = "action_telemetry"
-    const val KEY_ACTION_WEBSITE = "action_website"
-    const val KEY_ACTION_PRIVACY_POLICY = "action_privacy_policy"
-    const val KEY_ACTION_ACKNOWLEDGEMENTS = "action_acknowledgements"
-    const val KEY_ACTION_IMPRINT = "action_imprint"
 }

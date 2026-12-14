@@ -14,14 +14,21 @@
  *   limitations under the License.
  */
 
-package dev.leonlatsch.photok.settings.ui.acknowledgements
+package dev.leonlatsch.photok.gallery.tags.di
 
-/**
- * Events emitted by the acknowledgements screen.
- *
- * @since 1.2.0
- * @author Leon Latsch
- */
-sealed interface AcknowledgementsUiEvent {
-    data class OpenWebsite(val url: String) : AcknowledgementsUiEvent
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import dev.leonlatsch.photok.gallery.tags.data.TagRepositoryImpl
+import dev.leonlatsch.photok.gallery.tags.domain.TagRepository
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class TagsModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindTagRepository(impl: TagRepositoryImpl): TagRepository
 }

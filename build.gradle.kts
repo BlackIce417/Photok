@@ -1,11 +1,13 @@
 buildscript {
     repositories {
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/public")
         google()
         mavenCentral()
     }
     dependencies {
-        classpath("com.android.tools.build:gradle:9.3.2")
-        classpath("com.android.tools.build:gradle-kotlin:9.3.2")
+        classpath("com.android.tools.build:gradle:9.2.1")
+        classpath("com.android.tools.build:gradle-kotlin:9.2.1")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
         classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.14")
         classpath("com.google.dagger:hilt-android-gradle-plugin:2.60.1")
@@ -15,6 +17,8 @@ buildscript {
 
 allprojects {
     repositories {
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/public")
         google()
         mavenCentral()
         maven("https://jitpack.io")

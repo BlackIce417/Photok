@@ -26,4 +26,5 @@ data class AlbumDetailUiState(
     val photos: List<PhotoTile> = emptyList(),
     val sort: Sort = SortConfig.Album.default,
     val pinnedPhotoIds: Set<String> = emptySet(),
+    val showVaultPhotoPicker: Boolean = false,
 )

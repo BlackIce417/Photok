@@ -52,14 +52,13 @@ import dev.leonlatsch.photok.devsettings.ui.compose.DevSettingsScreen
 import dev.leonlatsch.photok.devsettings.ui.compose.PreferencesEditorScreen
 import dev.leonlatsch.photok.gallery.albums.detail.ui.compose.AlbumDetailScreen
 import dev.leonlatsch.photok.gallery.albums.ui.compose.AlbumsScreen
+import dev.leonlatsch.photok.gallery.tags.ui.TagDetailScreen
 import dev.leonlatsch.photok.gallery.ui.compose.GalleryScreen
 import dev.leonlatsch.photok.imageviewer.ui.compose.ImageViewerScreen
 import dev.leonlatsch.photok.navigation.LocalNavigator
 import dev.leonlatsch.photok.pro.navigation.proEntries
-import dev.leonlatsch.photok.settings.ui.acknowledgements.AcknowledgementsScreen
 import dev.leonlatsch.photok.settings.ui.compose.SettingsScreen
 import dev.leonlatsch.photok.settings.ui.hideapp.HideAppScreen
-import dev.leonlatsch.photok.settings.ui.imprint.ImprintScreen
 import dev.leonlatsch.photok.settings.ui.thirdparty.OssLicensesScreen
 import dev.leonlatsch.photok.ui.animation.fadeInOver
 import dev.leonlatsch.photok.ui.animation.fadeOutReveal
@@ -74,8 +73,6 @@ private val RoutesWithMenu = listOfNotNull(
     AppRoute.DevSettings.takeIf { BuildConfig.DEBUG },
 
     AppRoute.HideApp,
-    AppRoute.Acknowledgements,
-    AppRoute.Imprint,
 )
 
 @Composable
@@ -159,7 +156,7 @@ fun MainTabsScreen(homeTab: MainTab) {
                 }
             }
 
-            if (currentRoute in RoutesWithMenu || currentRoute is AppRoute.AlbumDetail) {
+            if (currentRoute in RoutesWithMenu || currentRoute is AppRoute.AlbumDetail || currentRoute is AppRoute.TagDetail) {
                 MainMenu(
                     selectedTab = selectedTab,
                     onTabClicked = { tab ->
@@ -208,6 +205,9 @@ private val tabEntryProvider = entryProvider<NavKey> {
     entry<AppRoute.AlbumDetail> { route ->
         AlbumDetailScreen(albumUuid = route.albumUuid)
     }
+    entry<AppRoute.TagDetail> { route ->
+        TagDetailScreen(tagUuid = route.tagUuid)
+    }
     entry<AppRoute.ImageViewer>(
         metadata = NavDisplay.transitionSpec { fadeInOver() } +
             NavDisplay.popTransitionSpec { fadeOutReveal() } +
@@ -226,12 +226,6 @@ private val tabEntryProvider = entryProvider<NavKey> {
     }
     entry<AppRoute.Settings> {
         SettingsScreen()
-    }
-    entry<AppRoute.Acknowledgements> {
-        AcknowledgementsScreen()
-    }
-    entry<AppRoute.Imprint> {
-        ImprintScreen()
     }
     entry<AppRoute.HideApp> {
         HideAppScreen()
